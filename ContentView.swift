@@ -2,8 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: FoodRecordStore
-    @State private var isShowingCameraForm = false
-    @State private var isShowingTextForm = false
+    @State private var isShowingRecordForm = false
     @State private var randomRecord: FoodRecord?
     @State private var isShowingEmptyRandomAlert = false
 
@@ -19,13 +18,7 @@ struct ContentView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("小众点评")
-            .sheet(isPresented: $isShowingCameraForm) {
-                NavigationStack {
-                    FoodRecordFormView(startMode: .camera)
-                }
-                .environmentObject(store)
-            }
-            .sheet(isPresented: $isShowingTextForm) {
+            .sheet(isPresented: $isShowingRecordForm) {
                 NavigationStack {
                     FoodRecordFormView(startMode: .text)
                 }
@@ -41,7 +34,7 @@ struct ContentView: View {
             }
             .alert("还没有记录", isPresented: $isShowingEmptyRandomAlert) {
                 Button("去记录") {
-                    isShowingTextForm = true
+                    isShowingRecordForm = true
                 }
                 Button("取消", role: .cancel) {}
             } message: {
@@ -74,27 +67,22 @@ struct ContentView: View {
     private var actionGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
             Button {
-                isShowingCameraForm = true
+                isShowingRecordForm = true
             } label: {
-                ActionCard(title: "拍照记录", subtitle: "刚吃完就拍", systemImage: "camera.fill", tint: .orange)
+                ActionCard(title: "记录", subtitle: "吃前拍一个/写个名字记一下", systemImage: "square.and.pencil", tint: .orange)
             }
-
-            Button {
-                isShowingTextForm = true
-            } label: {
-                ActionCard(title: "文字记录", subtitle: "快速补一条", systemImage: "square.and.pencil", tint: .blue)
-            }
+            .gridCellColumns(2)
 
             NavigationLink {
                 SearchView()
             } label: {
-                ActionCard(title: "搜索", subtitle: "找食物或店", systemImage: "magnifyingglass", tint: .purple)
+                ActionCard(title: "搜索", subtitle: "找找吃过的食物或店", systemImage: "magnifyingglass", tint: .purple)
             }
 
             NavigationLink {
                 ShopsView()
             } label: {
-                ActionCard(title: "店铺", subtitle: "按店汇总", systemImage: "storefront.fill", tint: .green)
+                ActionCard(title: "店铺", subtitle: "在这家店吃过些什么", systemImage: "storefront.fill", tint: .green)
             }
 
             Button {
@@ -104,7 +92,7 @@ struct ContentView: View {
                     isShowingEmptyRandomAlert = true
                 }
             } label: {
-                ActionCard(title: "随机一个", subtitle: "不知道吃什么", systemImage: "dice.fill", tint: .pink)
+                ActionCard(title: "随机一个", subtitle: "从吃过的食物里随机选一个吧", systemImage: "dice.fill", tint: .pink)
             }
             .gridCellColumns(2)
         }
@@ -133,7 +121,13 @@ struct ContentView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(store.recentRecords) { record in
-                        RecordRowView(record: record)
+                        NavigationLink {
+                            FoodRecordFormView(startMode: .text, existingRecord: record)
+                        } label: {
+                            RecordRowView(record: record)
+                        }
+                        .buttonStyle(.plain)
+
                         if record.id != store.recentRecords.last?.id {
                             Divider()
                                 .padding(.leading, 70)

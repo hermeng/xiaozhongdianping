@@ -40,16 +40,47 @@ final class FoodRecordStore: ObservableObject {
     ) {
         let imageFileName = saveImage(image)
         let record = FoodRecord(
-            foodName: foodName.trimmingCharacters(in: .whitespacesAndNewlines),
-            shopName: shopName.trimmingCharacters(in: .whitespacesAndNewlines),
-            price: price.trimmingCharacters(in: .whitespacesAndNewlines),
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            foodName: cleaned(foodName),
+            shopName: cleaned(shopName),
+            price: cleaned(price),
+            note: cleaned(note),
             rating: rating,
             imageFileName: imageFileName
         )
         records.insert(record, at: 0)
         saveRecords()
         transientMessage = "已记录：\(record.foodName)"
+    }
+
+    func updateRecord(
+        _ record: FoodRecord,
+        foodName: String,
+        shopName: String,
+        price: String,
+        note: String,
+        rating: Int,
+        image: UIImage?,
+        shouldReplaceImage: Bool
+    ) {
+        guard let index = records.firstIndex(where: { $0.id == record.id }) else { return }
+
+        var updatedRecord = record
+        updatedRecord.foodName = cleaned(foodName)
+        updatedRecord.shopName = cleaned(shopName)
+        updatedRecord.price = cleaned(price)
+        updatedRecord.note = cleaned(note)
+        updatedRecord.rating = rating
+
+        if shouldReplaceImage {
+            let oldImageFileName = updatedRecord.imageFileName
+            updatedRecord.imageFileName = saveImage(image)
+            deleteImage(named: oldImageFileName)
+        }
+
+        records[index] = updatedRecord
+        records.sort { $0.createdAt > $1.createdAt }
+        saveRecords()
+        transientMessage = "已更新：\(updatedRecord.foodName)"
     }
 
     func searchRecords(query: String) -> [FoodRecord] {
@@ -117,6 +148,16 @@ final class FoodRecordStore: ObservableObject {
             transientMessage = "保存图片失败：\(error.localizedDescription)"
             return nil
         }
+    }
+
+    private func deleteImage(named imageFileName: String?) {
+        guard let imageFileName else { return }
+        let url = imagesDirectoryURL.appendingPathComponent(imageFileName)
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    private func cleaned(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var recordsURL: URL {

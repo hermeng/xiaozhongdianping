@@ -11,17 +11,29 @@ struct FoodRecordFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     let startMode: StartMode
+    let existingRecord: FoodRecord?
 
-    @State private var foodName = ""
-    @State private var shopName = ""
-    @State private var price = ""
-    @State private var note = ""
-    @State private var rating = 0
+    @State private var foodName: String
+    @State private var shopName: String
+    @State private var price: String
+    @State private var note: String
+    @State private var rating: Int
     @State private var selectedImage: UIImage?
     @State private var imagePickerSource: UIImagePickerController.SourceType = .photoLibrary
     @State private var isShowingImagePicker = false
     @State private var validationMessage: String?
     @State private var hasAttemptedInitialCamera = false
+    @State private var didReplaceImage = false
+
+    init(startMode: StartMode, existingRecord: FoodRecord? = nil) {
+        self.startMode = startMode
+        self.existingRecord = existingRecord
+        _foodName = State(initialValue: existingRecord?.foodName ?? "")
+        _shopName = State(initialValue: existingRecord?.shopName ?? "")
+        _price = State(initialValue: existingRecord?.price ?? "")
+        _note = State(initialValue: existingRecord?.note ?? "")
+        _rating = State(initialValue: existingRecord?.rating ?? 0)
+    }
 
     var body: some View {
         Form {
@@ -72,7 +84,7 @@ struct FoodRecordFormView: View {
                 }
             }
         }
-        .navigationTitle("记录一餐")
+        .navigationTitle(existingRecord == nil ? "记录一餐" : "修改记录")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -87,7 +99,11 @@ struct FoodRecordFormView: View {
                 }
             }
         }
-        .sheet(isPresented: $isShowingImagePicker) {
+        .sheet(isPresented: $isShowingImagePicker, onDismiss: {
+            if selectedImage != nil {
+                didReplaceImage = true
+            }
+        }) {
             ImagePicker(sourceType: imagePickerSource, image: $selectedImage)
         }
         .task {
@@ -101,8 +117,8 @@ struct FoodRecordFormView: View {
 
     @ViewBuilder
     private var imagePreview: some View {
-        if let selectedImage {
-            Image(uiImage: selectedImage)
+        if let previewImage {
+            Image(uiImage: previewImage)
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
@@ -127,10 +143,21 @@ struct FoodRecordFormView: View {
         }
     }
 
+    private var previewImage: UIImage? {
+        if let selectedImage {
+            return selectedImage
+        }
+        if let existingRecord, !didReplaceImage {
+            return store.image(for: existingRecord)
+        }
+        return nil
+    }
+
     private func openImagePicker(_ sourceType: UIImagePickerController.SourceType) {
         if UIImagePickerController.isSourceTypeAvailable(sourceType) {
             imagePickerSource = sourceType
             isShowingImagePicker = true
+            didReplaceImage = true
             validationMessage = nil
         } else if sourceType == .camera {
             validationMessage = "当前设备不支持相机，可以从相册选择照片或直接文字记录。"
@@ -148,14 +175,27 @@ struct FoodRecordFormView: View {
             return
         }
 
-        store.addRecord(
-            foodName: trimmedFoodName,
-            shopName: shopName,
-            price: price,
-            note: note,
-            rating: rating,
-            image: selectedImage
-        )
+        if let existingRecord {
+            store.updateRecord(
+                existingRecord,
+                foodName: trimmedFoodName,
+                shopName: shopName,
+                price: price,
+                note: note,
+                rating: rating,
+                image: selectedImage,
+                shouldReplaceImage: didReplaceImage
+            )
+        } else {
+            store.addRecord(
+                foodName: trimmedFoodName,
+                shopName: shopName,
+                price: price,
+                note: note,
+                rating: rating,
+                image: selectedImage
+            )
+        }
         dismiss()
     }
 }

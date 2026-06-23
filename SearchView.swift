@@ -18,7 +18,11 @@ struct SearchView: View {
                 )
             } else {
                 ForEach(results) { record in
-                    RecordRowView(record: record)
+                    NavigationLink {
+                        FoodRecordFormView(startMode: .text, existingRecord: record)
+                    } label: {
+                        RecordRowView(record: record)
+                    }
                 }
             }
         }

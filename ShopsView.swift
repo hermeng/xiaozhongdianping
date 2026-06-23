@@ -63,7 +63,11 @@ private struct ShopDetailView: View {
 
             Section("记录") {
                 ForEach(summary.records) { record in
-                    RecordRowView(record: record)
+                    NavigationLink {
+                        FoodRecordFormView(startMode: .text, existingRecord: record)
+                    } label: {
+                        RecordRowView(record: record)
+                    }
                 }
             }
         }
