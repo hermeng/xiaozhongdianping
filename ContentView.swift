@@ -4,6 +4,7 @@ struct ContentView: View {
     @EnvironmentObject private var store: FoodRecordStore
     @State private var isShowingRecordForm = false
     @State private var randomRecord: FoodRecord?
+    @State private var minimumRandomRating = 1
     @State private var isShowingEmptyRandomAlert = false
 
     var body: some View {
@@ -26,8 +27,8 @@ struct ContentView: View {
             }
             .sheet(item: $randomRecord) { record in
                 NavigationStack {
-                    RandomRecommendationView(record: record) {
-                        randomRecord = store.randomRecord()
+                    RandomRecommendationView(record: record, minimumRating: minimumRandomRating) {
+                        randomRecord = store.randomRecord(minimumRating: minimumRandomRating)
                     }
                 }
                 .environmentObject(store)
@@ -85,14 +86,23 @@ struct ContentView: View {
                 ActionCard(title: "店铺", subtitle: "在这家店吃过些什么", systemImage: "storefront.fill", tint: .green)
             }
 
-            Button {
-                if let record = store.randomRecord() {
-                    randomRecord = record
-                } else {
-                    isShowingEmptyRandomAlert = true
+            VStack(spacing: 10) {
+                Button {
+                    if let record = store.randomRecord(minimumRating: minimumRandomRating) {
+                        randomRecord = record
+                    } else {
+                        isShowingEmptyRandomAlert = true
+                    }
+                } label: {
+                    ActionCard(title: "随机一个", subtitle: "从 \(minimumRandomRating) 星以上随机选一个吧", systemImage: "dice.fill", tint: .pink)
                 }
-            } label: {
-                ActionCard(title: "随机一个", subtitle: "从吃过的食物里随机选一个吧", systemImage: "dice.fill", tint: .pink)
+
+                Picker("最低评分", selection: $minimumRandomRating) {
+                    ForEach(1...5, id: \.self) { rating in
+                        Text("\(rating) 星以上").tag(rating)
+                    }
+                }
+                .pickerStyle(.segmented)
             }
             .gridCellColumns(2)
         }
@@ -133,6 +143,26 @@ struct ContentView: View {
                                 .padding(.leading, 70)
                         }
                     }
+
+                    Divider()
+                        .padding(.leading, 70)
+
+                    NavigationLink {
+                        RecordsView()
+                    } label: {
+                        HStack {
+                            Text("查看全部记录")
+                                .font(.subheadline)
+                                .foregroundStyle(.orange)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.bold())
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 12)
+                        .padding(.leading, 70)
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -179,6 +209,7 @@ private struct RandomRecommendationView: View {
     @Environment(\.dismiss) private var dismiss
 
     let record: FoodRecord
+    let minimumRating: Int
     let onReroll: () -> Void
 
     var body: some View {
@@ -203,7 +234,7 @@ private struct RandomRecommendationView: View {
                 }
 
                 VStack(spacing: 10) {
-                    Text("今天可以吃")
+                    Text("今天可以吃 · \(minimumRating) 星以上")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(record.foodName)

@@ -204,25 +204,6 @@ App 使用相机和相册时会请求系统权限：
 
 如果删除 App，系统也会删除对应的本地数据。
 
-## GitHub 推送参考
-
-初始化后可以按下面方式提交并推送：
-
-```bash
-cd /Users/shawnyin/Projects/huoshan/xiaozhongdianping
-
-git add .
-git commit -m "Initial XiaoZhongDianPing iOS app"
-git branch -M main
-git remote add origin git@github.com:<你的用户名>/xiaozhongdianping.git
-git push -u origin main
-```
-
-如果使用 HTTPS：
-
-```bash
-git remote add origin https://github.com/<你的用户名>/xiaozhongdianping.git
-```
 
 ## 后续可改进方向
 

@@ -35,6 +35,7 @@ final class FoodRecordStore: ObservableObject {
         shopName: String,
         price: String,
         note: String,
+        extraNote: String,
         rating: Int,
         image: UIImage?
     ) {
@@ -44,6 +45,7 @@ final class FoodRecordStore: ObservableObject {
             shopName: cleaned(shopName),
             price: cleaned(price),
             note: cleaned(note),
+            extraNote: cleaned(extraNote),
             rating: rating,
             imageFileName: imageFileName
         )
@@ -58,6 +60,7 @@ final class FoodRecordStore: ObservableObject {
         shopName: String,
         price: String,
         note: String,
+        extraNote: String,
         rating: Int,
         image: UIImage?,
         shouldReplaceImage: Bool
@@ -69,6 +72,7 @@ final class FoodRecordStore: ObservableObject {
         updatedRecord.shopName = cleaned(shopName)
         updatedRecord.price = cleaned(price)
         updatedRecord.note = cleaned(note)
+        updatedRecord.extraNote = cleaned(extraNote)
         updatedRecord.rating = rating
 
         if shouldReplaceImage {
@@ -92,11 +96,12 @@ final class FoodRecordStore: ObservableObject {
             record.foodName.localizedCaseInsensitiveContains(trimmed)
             || record.shopName.localizedCaseInsensitiveContains(trimmed)
             || record.note.localizedCaseInsensitiveContains(trimmed)
+            || record.extraNote.localizedCaseInsensitiveContains(trimmed)
         }
     }
 
-    func randomRecord() -> FoodRecord? {
-        records.randomElement()
+    func randomRecord(minimumRating: Int = 1) -> FoodRecord? {
+        records.filter { $0.rating >= minimumRating }.randomElement()
     }
 
     func image(for record: FoodRecord) -> UIImage? {

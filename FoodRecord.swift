@@ -6,6 +6,7 @@ struct FoodRecord: Identifiable, Codable, Equatable {
     var shopName: String
     var price: String
     var note: String
+    var extraNote: String
     var rating: Int
     var imageFileName: String?
     var createdAt: Date
@@ -16,6 +17,7 @@ struct FoodRecord: Identifiable, Codable, Equatable {
         shopName: String,
         price: String,
         note: String,
+        extraNote: String = "",
         rating: Int,
         imageFileName: String? = nil,
         createdAt: Date = Date()
@@ -25,6 +27,7 @@ struct FoodRecord: Identifiable, Codable, Equatable {
         self.shopName = shopName
         self.price = price
         self.note = note
+        self.extraNote = extraNote
         self.rating = rating
         self.imageFileName = imageFileName
         self.createdAt = createdAt
@@ -37,6 +40,31 @@ struct FoodRecord: Identifiable, Codable, Equatable {
 
     var starText: String {
         String(repeating: "★", count: rating) + String(repeating: "☆", count: max(0, 5 - rating))
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case foodName
+        case shopName
+        case price
+        case note
+        case extraNote
+        case rating
+        case imageFileName
+        case createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        foodName = try container.decode(String.self, forKey: .foodName)
+        shopName = try container.decode(String.self, forKey: .shopName)
+        price = try container.decode(String.self, forKey: .price)
+        note = try container.decode(String.self, forKey: .note)
+        extraNote = try container.decodeIfPresent(String.self, forKey: .extraNote) ?? ""
+        rating = try container.decode(Int.self, forKey: .rating)
+        imageFileName = try container.decodeIfPresent(String.self, forKey: .imageFileName)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
     }
 }
 

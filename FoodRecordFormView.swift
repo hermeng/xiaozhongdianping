@@ -17,6 +17,7 @@ struct FoodRecordFormView: View {
     @State private var shopName: String
     @State private var price: String
     @State private var note: String
+    @State private var extraNote: String
     @State private var rating: Int
     @State private var selectedImage: UIImage?
     @State private var imagePickerSource: UIImagePickerController.SourceType = .photoLibrary
@@ -32,6 +33,7 @@ struct FoodRecordFormView: View {
         _shopName = State(initialValue: existingRecord?.shopName ?? "")
         _price = State(initialValue: existingRecord?.price ?? "")
         _note = State(initialValue: existingRecord?.note ?? "")
+        _extraNote = State(initialValue: existingRecord?.extraNote ?? "")
         _rating = State(initialValue: existingRecord?.rating ?? 0)
     }
 
@@ -41,13 +43,6 @@ struct FoodRecordFormView: View {
                 imagePreview
 
                 HStack {
-                    Button {
-                        openImagePicker(.camera)
-                    } label: {
-                        Label("拍照", systemImage: "camera")
-                    }
-                    .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-
                     Button {
                         openImagePicker(.photoLibrary)
                     } label: {
@@ -75,6 +70,14 @@ struct FoodRecordFormView: View {
             Section("个人评价") {
                 TextEditor(text: $note)
                     .frame(minHeight: 110)
+            }
+
+            Section("备注") {
+                TextEditor(text: $extraNote)
+                    .frame(minHeight: 90)
+                Text("可以保存链接、排队信息、推荐菜、停车位置或其他补充内容。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             if let validationMessage {
@@ -118,28 +121,47 @@ struct FoodRecordFormView: View {
     @ViewBuilder
     private var imagePreview: some View {
         if let previewImage {
-            Image(uiImage: previewImage)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity)
-                .frame(height: 220)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
-                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-        } else {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color.orange.opacity(0.12))
-                .frame(maxWidth: .infinity)
-                .frame(height: 160)
-                .overlay {
-                    VStack(spacing: 10) {
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 34))
-                        Text("可以给这次吃的东西留一张照片")
-                            .font(.subheadline)
+            Button {
+                openImagePicker(.camera)
+            } label: {
+                Image(uiImage: previewImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .overlay(alignment: .bottomTrailing) {
+                        Label("重新拍照", systemImage: "camera.fill")
+                            .font(.caption.bold())
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Capsule())
+                            .padding(12)
                     }
-                    .foregroundStyle(.orange)
-                }
-                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+            }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+        } else {
+            Button {
+                openImagePicker(.camera)
+            } label: {
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(Color.orange.opacity(0.12))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 160)
+                    .overlay {
+                        VStack(spacing: 10) {
+                            Image(systemName: "camera.fill")
+                                .font(.system(size: 34))
+                            Text("可以给这次吃的东西留一张照片")
+                                .font(.subheadline)
+                        }
+                        .foregroundStyle(.orange)
+                    }
+            }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
         }
     }
 
@@ -182,6 +204,7 @@ struct FoodRecordFormView: View {
                 shopName: shopName,
                 price: price,
                 note: note,
+                extraNote: extraNote,
                 rating: rating,
                 image: selectedImage,
                 shouldReplaceImage: didReplaceImage
@@ -192,6 +215,7 @@ struct FoodRecordFormView: View {
                 shopName: shopName,
                 price: price,
                 note: note,
+                extraNote: extraNote,
                 rating: rating,
                 image: selectedImage
             )

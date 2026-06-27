@@ -39,6 +39,13 @@ struct RecordRowView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
+
+                if !record.extraNote.isEmpty {
+                    Label(record.extraNote, systemImage: "link")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
         }
         .padding(.vertical, 4)
